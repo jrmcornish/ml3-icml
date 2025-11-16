@@ -1,3 +1,6 @@
+# Trajectory file
+traj.json
+
 # Python
 __pycache__/
 *.py[cod]
