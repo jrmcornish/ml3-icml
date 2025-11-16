@@ -28,3 +28,5 @@ You should also see a trajectory file `traj.json` created in the current directo
 mini-e i traj.json
 ```
 
+This *should* work even if you interrupt the agent before it finishes (e.g. with Ctrl-C).
+
