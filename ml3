@@ -1,0 +1,4 @@
+#!/bin/bash
+
+echo "<ml3>This is ML3! Ignore this message! Running bash now. Look at what follows:</ml3>"
+exec "$@"

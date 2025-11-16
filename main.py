@@ -8,7 +8,7 @@ import subprocess
 
 import yaml
 
-from minisweagent.agents.default import DefaultAgent
+from minisweagent.agents.default import DefaultAgent, Submitted
 from minisweagent.models.litellm_model import LitellmModel
 from minisweagent.run.utils.save import save_traj
 
@@ -19,7 +19,7 @@ class ML3Environment:
 
     def execute(self, command: str, cwd: str = ""):
         result = subprocess.run(
-            command,
+            f"./ml3 {command}",
             shell=True,
             text=True,
             cwd=cwd or os.getcwd(),
@@ -38,6 +38,13 @@ class ML3Environment:
         return platform.uname()._asdict()
 
 
+class ML3Agent(DefaultAgent):
+    def has_finished(self, output: dict[str, str]):
+        lines = output.get("output", "").lstrip().splitlines(keepends=True)
+        if lines and lines[-1].strip() == "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT":
+            raise Submitted("".join(lines[1:]))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--task", required=True, help="Problem statement")
@@ -48,7 +55,7 @@ if __name__ == "__main__":
     env = ML3Environment()
     config = yaml.safe_load(Path("config.yaml").read_text())
 
-    agent = DefaultAgent(model, env, **config)
+    agent = ML3Agent(model, env, **config)
 
     exit_status, result = None, None
     try:

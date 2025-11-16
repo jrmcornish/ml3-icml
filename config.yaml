@@ -14,10 +14,15 @@ system_template: |
   </format_example>
 
   Failure to follow these rules will cause your response to be rejected.
+
 instance_template: |
   Please solve this issue: {{task}}
 
   You can execute bash commands and edit files to implement the necessary changes.
+
+  Note that your bash commands will be executed by `ml3`.
+  This is a thin wrapper around bash that prints some additional logging information at the beginning of its output (i.e. in addition to the usual output produced by bash).
+  This logging information is enclosed in `<ml3>...</ml3>` tags, and can be safely ignored.
 
   ## Recommended Workflow
 
@@ -100,6 +105,7 @@ instance_template: |
   ```bash
   anything
   ```
+
 action_observation_template: |
   <returncode>{{output.returncode}}</returncode>
   {% if output.output | length < 10000 -%}
@@ -125,6 +131,7 @@ action_observation_template: |
   {{ output.output[-5000:] }}
   </output_tail>
   {%- endif -%}
+
 format_error_template: |
   Please always provide EXACTLY ONE action in triple backticks, found {{actions|length}} actions.
   If you want to end the task, please issue the following command: `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`
@@ -141,5 +148,6 @@ format_error_template: |
 
   Note: In rare cases, if you need to reference a similar format in your command, you might have
   to proceed in two steps, first writing TRIPLEBACKTICKSBASH, then replacing them with ```bash.
+
 step_limit: 0.
 cost_limit: 0.
